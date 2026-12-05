@@ -113,6 +113,13 @@ src/log/failureLog.ts          createFailureLog({project}) (Decision 7) -> {fail
 
 Every file above except `authProxy.ts`'s `DEFAULT_PROXY_MATCHER_CONFIG`, the auth handlers, and the Supabase client factories has a matching `*.test.ts` (`node --test --experimental-strip-types`, Node >=24, run via `npm test`) - added Decision 4, this repo had zero tests before then. `sharedRateLimit.test.ts` only covers its pure `clampWaitMs` boundary math, not `acquireSharedLlmSlot` itself (real Supabase I/O) - verified live instead, see Decision 5. Test files: `src/llm/parseModelJson.test.ts`, `src/llm/rateLimitInfo.test.ts`, `src/llm/retryOn429.test.ts`, `src/llm/sharedRateLimit.test.ts`, `src/supabase/schema.test.ts`, `src/log/failureLog.test.ts`, `src/llm/llmCallCounter.test.ts` (Decision 12, 11 tests).
 
+src/serviceAuth/serviceAuth.ts  signServiceToken / verifyServiceToken / generateServiceKeyPair / InMemoryReplayStore
+                                  (v1.6.0) - the shared sign-then-encrypt pair for calls between our own services, per
+                                  `~/.claude/internal-service-auth.md`: Ed25519 JWS inside an ECDH-ES+A256KW/A256GCM JWE,
+                                  pinned algorithms, kid required, iss/aud/iat/exp/jti checked, max 5 min life, 30 s skew,
+                                  replay store. Uses `jose` 6.2.13 (exact pin). Failures throw ServiceAuthError (generic
+                                  message; callers answer 401 with no detail). First consumer: andy-automated-trader.
+
 ## Consumers
 
 - `andy-namecard-holder` (`transpilePackages` added, `src/proxy.ts` uses `additionalSessionCheck` for its passkey session)
