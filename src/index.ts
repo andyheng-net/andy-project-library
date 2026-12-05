@@ -19,3 +19,9 @@ export {
   createFailureLog, testRunKind, classifyFailureCause, detectProvider, stackFilesOf, maskPersonalData, maskSecrets, FAILURE_CAUSES,
   type FailureLog, type FailureLogOptions, type FailOptions, type FailureCause, type FailureRow,
 } from "./log/failureLog";
+
+export {
+  signServiceToken, verifyServiceToken, generateServiceKeyPair, InMemoryReplayStore, ServiceAuthError,
+  SIGN_ALG, KEY_ALG, ENC_ALG, MAX_LIFETIME_SECONDS, CLOCK_TOLERANCE_SECONDS,
+  type SignOptions, type VerifyOptions, type VerifiedToken, type ReplayStore,
+} from "./serviceAuth/serviceAuth";
