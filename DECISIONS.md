@@ -221,3 +221,12 @@ Andy wants every LLM call counted by repo, provider, model and outcome, Claude C
 **Why:** Bug Hunter flagged next 16.4.3 (Bug Hunter D-370, 18/11/2026): GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8, cache leaks across root params in 'use cache' / unstable_cache, fixed in 16.4.5. Not reachable here (no 'use cache' or unstable_cache in the code), bumped anyway.
 **Change:** lockfile only; the peer range stays ^16.4.3 (each app pins its own next, all bumped the same day), so no release.
 **Verification:** npm audit 0, 41/41 tests.
+
+## Decision 15 (15/12/2026) - webSearch: Tavily first, Exa as the fallback (v1.7.0)
+**Why:** Andy asked for a personal-library home for the search code (15/12/2026, "1b"). Namecard keeps its own 62-line Tavily wrapper today; the search helper under ~/.claude uses both vendors. No consumer is moved by this release; namecard moves in its own change.
+**Change:** `src/search/webSearch.ts`, exported from `src/index.ts`. Tavily first (one retry on a network error or 5xx); any Tavily failure, including no credits or a rate limit, goes to Exa (`type: auto`, highlights capped at 1000 characters, `userLocation` ISO code). An empty Tavily result is a success. Options: depth, maxResults, tavilyCountry, exaCountry, keys, onCall (reports Tavily credits: 1 basic, 2 advanced, 0 for Exa, only for calls that came back OK).
+**Not guessed:** Exa request and response fields were read from Exa's official API pages on 15/12/2026 (x-api-key header, `contents.highlights.maxCharacters`, `results[].highlights` as strings, `userLocation` as a two-letter code, error body `{requestId, error, tag}`). The first live Exa call is made when a consumer first deploys it.
+**Privacy:** the error text holds neither a key nor the query. A consumer that sends personal data to Exa must check Exa's terms first: Exa's privacy policy (29/06/2026) says query data is used to train models; only zero data retention (Growth plan) is stated to exclude that.
+**Also in this release:** CLAUDE.md "Commit Authorship" updated to the current standing wording (the edit that sat uncommitted since 30/11/2026).
+**Verification:** 17 new tests plus the existing suite (70 in all).
+**Rollback:** do not use the new tag; consumers pin their own tag.
