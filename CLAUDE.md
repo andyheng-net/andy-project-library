@@ -111,7 +111,7 @@ src/log/failureLog.ts          createFailureLog({project}) (Decision 7) -> {fail
                                   imports) so it runs under both Next.js and node --test.
 ```
 
-Every file above except `authProxy.ts`'s `DEFAULT_PROXY_MATCHER_CONFIG`, the auth handlers, and the Supabase client factories has a matching `*.test.ts` (`node --test --experimental-strip-types`, Node >=24, run via `npm test`) - added Decision 4, this repo had zero tests before then. `sharedRateLimit.test.ts` only covers its pure `clampWaitMs` boundary math, not `acquireSharedLlmSlot` itself (real Supabase I/O) - verified live instead, see Decision 5. Test files: `src/llm/parseModelJson.test.ts`, `src/llm/rateLimitInfo.test.ts`, `src/llm/retryOn429.test.ts`, `src/llm/sharedRateLimit.test.ts`, `src/supabase/schema.test.ts`, `src/log/failureLog.test.ts`, `src/llm/llmCallCounter.test.ts` (Decision 12, 11 tests).
+Every file above except `authProxy.ts`'s `DEFAULT_PROXY_MATCHER_CONFIG`, the auth handlers, and the Supabase client factories has a matching `*.test.ts` (`node --test --experimental-strip-types`, Node >=24, run via `npm test`) - added Decision 4, this repo had zero tests before then. `sharedRateLimit.test.ts` only covers its pure `clampWaitMs` boundary math, not `acquireSharedLlmSlot` itself (real Supabase I/O) - verified live instead, see Decision 5. Test files: `src/llm/parseModelJson.test.ts`, `src/llm/rateLimitInfo.test.ts`, `src/llm/retryOn429.test.ts`, `src/llm/sharedRateLimit.test.ts`, `src/supabase/schema.test.ts`, `src/log/failureLog.test.ts`, `src/llm/llmCallCounter.test.ts` (Decision 12, 11 tests), `src/search/webSearch.test.ts` (Decision 15, 17 tests).
 
 src/serviceAuth/serviceAuth.ts  signServiceToken / verifyServiceToken / generateServiceKeyPair / InMemoryReplayStore
 src/serviceAuth/serviceAuth.test.ts  its tests
@@ -120,6 +120,14 @@ src/serviceAuth/serviceAuth.test.ts  its tests
                                   pinned algorithms, kid required, iss/aud/iat/exp/jti checked, max 5 min life, 30 s skew,
                                   replay store. Uses `jose` 6.2.13 (exact pin). Failures throw ServiceAuthError (generic
                                   message; callers answer 401 with no detail). First consumer: andy-automated-trader.
+
+src/search/webSearch.ts         webSearch(query, options) (v1.7.0, Decision 15) - public web search: Tavily first, Exa
+src/search/webSearch.test.ts     as the fallback (any Tavily failure, incl. no credits or rate limit). Options: depth
+                                  (basic 1 credit / advanced 2), maxResults, tavilyCountry ("singapore"), exaCountry
+                                  ("SG"), keys (default env TAVILY_API_KEY / EXA_API_KEY), onCall for usage counting.
+                                  One retry on a network error or 5xx. Returns {ok, provider, hits[{title,url,content}],
+                                  fellBack} or {ok:false,error}; the error never holds a key or the query (a query can
+                                  name a real person). No imports, no dependencies. 17 tests, offline (fake fetch).
 
 ## Consumers
 
@@ -135,4 +143,4 @@ src/serviceAuth/serviceAuth.test.ts  its tests
 
 ## Commit Authorship
 
-Andy is the author of every commit (git author/committer = Andy, with this repo's own email), Claude is the co-author via the `Co-Authored-By: Claude ...` trailer only. No separate Andy trailer. Universal standing instruction, set 01/11/2026; rules in `~/.claude/commit-authorship.md`. Applies to new commits only.
+Andy is author and committer with this repo's own email. No `Co-Authored-By` trailer for Claude; commit messages and PR descriptions end with `Created with Claude`. Applies to new commits only; never rewrite old ones. Rules: `~/.claude/commit-authorship.md`.

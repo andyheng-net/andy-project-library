@@ -25,3 +25,8 @@ export {
   SIGN_ALG, KEY_ALG, ENC_ALG, MAX_LIFETIME_SECONDS, CLOCK_TOLERANCE_SECONDS,
   type SignOptions, type VerifyOptions, type VerifiedToken, type ReplayStore,
 } from "./serviceAuth/serviceAuth";
+
+export {
+  webSearch,
+  type WebSearchOptions, type WebSearchResult, type WebSearchCall, type SearchHit, type SearchProvider,
+} from "./search/webSearch";

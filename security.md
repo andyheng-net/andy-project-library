@@ -60,3 +60,14 @@ bounded, `withRateLimitRetry` catches any resulting 429).
 | 9 | Repository hygiene | PASS | `.gitignore` covers `node_modules`/`.env`/`.DS_Store`; no binaries in git history |
 | 10 | Documentation | FIXED | `security.md` was missing entirely - created this audit. `CLAUDE.md`/`DECISIONS.md` already current |
 | 11 | End-to-end verification | PASS | Both real consumers (`andy-namecard-holder`, `andy-property-investment-calculator`) build clean and their live auth-redirect flow was verified against this library's code |
+
+## Audit Log - 15/12/2026 (milestone: webSearch, v1.7.0)
+| # | Check | Result | Notes |
+|---|---|---|---|
+| 1 | No hardcoded credentials | PASS | Keys come from options or `process.env`; tests use dummy strings only |
+| 2 | No secrets or personal data in errors or logs | PASS | Errors hold the vendor name, HTTP status and Exa's tag only; two tests assert no key and no query text appear |
+| 3 | Rate limits | PASS | One retry on a network error or 5xx; 4xx and rate limits fall back at once; Exa free tier is 10 queries a second, far above any consumer here |
+| 4 | Data privacy | ACCEPTED | A consumer sending personal data to Exa accepts Exa's terms (query data may train models, per its privacy policy of 29/06/2026); the library sends nothing by itself. Recorded in Decision 15 |
+| 5 | Dependencies | PASS | No new dependency; `npm audit` 0 vulnerabilities |
+| 6 | Counter failure isolation | FIXED | A throwing `onCall` could have lost the search result; now swallowed, with a test |
+| 7 | End-to-end | PARTIAL | Offline tests only (fake fetch). The first live Exa call happens when a consumer first deploys it; Tavily's request shape matches namecard's working call |
