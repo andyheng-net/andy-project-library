@@ -71,3 +71,20 @@ bounded, `withRateLimitRetry` catches any resulting 429).
 | 5 | Dependencies | PASS | No new dependency; `npm audit` 0 vulnerabilities |
 | 6 | Counter failure isolation | FIXED | A throwing `onCall` could have lost the search result; now swallowed, with a test |
 | 7 | End-to-end | PARTIAL | Offline tests only (fake fetch). The first live Exa call happens when a consumer first deploys it; Tavily's request shape matches namecard's working call |
+
+## Audit Log - 15/12/2026 (audit-complete, whole project)
+| # | Check | Result | Notes |
+|---|---|---|---|
+| 1 | Credentials and secrets | PASS | Quoted 32+ character strings checked file by file: only XBRL tag names, env variable names and a header name; no key or token. Git history scanned for Tavily, GitHub, OpenAI-style, Google, JWT and Telegram token shapes: 0 commits (library: 0 commits). No literal long strings in `src/`; test keys are short dummies |
+| 2 | Secrets in logs | PASS | No logging in the new module; errors never include keys or query text (tested) |
+| 3 | Rate limits | PASS | One retry on a network error or 5xx only; 4xx and rate limits fall straight to the fallback |
+| 4 | Webhook security | N/A | Library has no endpoints |
+| 5 | Database security | N/A | Library owns no tables (its failure-log table `activity_events` belongs to the shared project; see namecard row 5 note) |
+| 6 | Data privacy | ACCEPTED | `webSearch` sends the caller's query to Tavily, then Exa; consumers decide what to send. Exa may train on queries (Decision 15) |
+| 7 | Auth token handling | PASS | serviceAuth unchanged this session; its 15 tests pass |
+| 8 | Dependencies | PASS | `npm audit` 0; one runtime dependency `jose` pinned 6.2.13; lockfile committed; 4 outdated, none security-flagged |
+| 9 | Observability | N/A | Not a service |
+| 10 | Repository hygiene | PASS | 32 tracked files, none large; CI runs `npm ci` and `npm test` on every PR (13s on PR 13) |
+| 11 | Documentation | PASS | CLAUDE.md file list and Decision 15 current; commit-wording section updated |
+| 12 | Modular coding | PASS | Largest: `failureLog.ts` 384 lines (one topic), `llmCallCounter.ts` 217; new module is one file with one job |
+| 13 | End-to-end | PASS | Re-run today in a fresh `npm ci`: 70 of 70 tests pass. (The old local `node_modules` lacked `jose`, which made serviceAuth's test fail until refreshed; housekeeping only) |
